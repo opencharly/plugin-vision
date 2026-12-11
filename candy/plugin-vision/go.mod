@@ -3,13 +3,13 @@ module github.com/opencharly/plugin-vision/candy/plugin-vision
 go 1.26.8
 
 require (
-	github.com/opencharly/sdk v0.2026313.513
-	github.com/opencharly/spec v0.2026313.1428
+	cuelang.org/go v0.16.1
+	github.com/opencharly/sdk v0.2026341.1353
+	github.com/opencharly/spec v0.2026341.918
 )
 
 require (
 	cuelabs.dev/go/oci/ociregistry v0.0.0-20251212221603-3adeb8663819 // indirect
-	cuelang.org/go v0.16.1 // indirect
 	github.com/alecthomas/kong v1.15.0 // indirect
 	github.com/cockroachdb/apd/v3 v3.2.1 // indirect
 	github.com/emicklei/proto v1.14.3 // indirect

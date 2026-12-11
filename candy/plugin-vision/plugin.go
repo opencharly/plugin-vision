@@ -43,7 +43,8 @@ func NewProvider() pb.ProviderServer {
 // restating them, so the endpoint block the author writes and the wire the shared
 // llmkit client consumes are ONE definition.
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta("2026.259.2200",
+	return sdk.NewMeta(
 		[]sdk.ProvidedCapability{{Class: "verb", Word: "vision", InputDef: "#VisionInput"}},
-		schemaFS)
+		schemaFS,
+	)
 }
