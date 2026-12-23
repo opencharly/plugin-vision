@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -62,3 +63,10 @@ func writeSolidPNG(t *testing.T, w, h int, r, g, b uint8) string {
 
 // int64ptr is the param-pointer helper for the generated *int64 fields.
 func int64ptr(v int64) *int64 { return &v }
+
+// rejectedAnswer reports whether a fail message says that `expect: contains: <want>` rejected a
+// model reply holding answer. A failed provider call yields a fail verdict without any reply.
+func rejectedAnswer(msg, want, answer string) bool {
+	_, reply, found := strings.Cut(msg, `the reply does not contain "`+want+`" (reply: `)
+	return found && strings.Contains(strings.ToLower(reply), answer)
+}

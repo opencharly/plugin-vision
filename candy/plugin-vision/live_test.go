@@ -43,7 +43,8 @@ func TestLive_VisionAssertionAgainstRealEndpoint(t *testing.T) {
 
 // TestLive_WrongExpectationFails: the SAME image against a deliberately wrong
 // expectation (blue) must FAIL — proving the assertion actually gates the verdict
-// rather than the verb passing on any model answer.
+// rather than the verb passing on any model answer. A failed provider call is a fail
+// verdict too, so the message must show that the model answered.
 func TestLive_WrongExpectationFails(t *testing.T) {
 	if !endpointUp(t) {
 		t.Skip("no OpenAI-compatible endpoint at " + liveBaseURL())
@@ -60,6 +61,9 @@ func TestLive_WrongExpectationFails(t *testing.T) {
 	st, msg := replyStatus(t, rep)
 	if st != "fail" {
 		t.Fatalf("a wrong expectation must FAIL, got status=%q message=%s", st, msg)
+	}
+	if !rejectedAnswer(msg, "blue", "green") {
+		t.Fatalf("the verb failed, but not because the assertion rejected the model's answer: message=%s", msg)
 	}
 	t.Logf("LIVE VERDICT: fail (as authored) — the assertion gated the verdict; message=%s", strings.TrimSpace(msg))
 }

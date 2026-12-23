@@ -279,3 +279,31 @@ func toMap(t *testing.T, v any) map[string]any {
 	}
 	return m
 }
+
+// TestRejectedAnswer_TellsAWrongAnswerFromAFailedCall: both are a fail verdict of the verb, and
+// only the first shows that the assertion gated it.
+func TestRejectedAnswer_TellsAWrongAnswerFromAFailedCall(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		reply func(http.ResponseWriter)
+		want  bool
+	}{
+		{"the model answered green", func(rw http.ResponseWriter) { sseReply(rw, "Green") }, true},
+		{"the provider answered 429", func(rw http.ResponseWriter) {
+			http.Error(rw, `{"error":{"message":"usage limit"}}`, http.StatusTooManyRequests)
+		}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("EVAL_LLM_BASE_URL", mockLLM(t, tc.reply, nil).URL)
+			rep := invoke(t, params.VisionInput{
+				Prompt:   "Which color?",
+				Artifact: writePNG(t),
+				Expect:   params.VisionExpect{Contains: "blue"},
+			}, nil)
+			st, msg := replyStatus(t, rep)
+			if got := rejectedAnswer(msg, "blue", "green"); st != "fail" || got != tc.want {
+				t.Fatalf("status=%q, rejectedAnswer=%v, want fail and %v; message=%s", st, got, tc.want, msg)
+			}
+		})
+	}
+}
